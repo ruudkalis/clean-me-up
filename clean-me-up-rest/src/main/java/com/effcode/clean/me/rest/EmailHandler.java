@@ -1,14 +1,13 @@
 package com.effcode.clean.me.rest;
 
+import com.effcode.clean.me.support.SmtpEmail;
+import com.effcode.clean.me.support.SmtpHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
-import com.effcode.clean.me.support.SmtpEmail;
-import com.effcode.clean.me.support.SmtpHandler;
-
-@Component
+//@Component
+@Deprecated
 public class EmailHandler {
     
     @Autowired

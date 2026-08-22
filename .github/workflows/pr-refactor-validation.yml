@@ -1,0 +1,56 @@
+name: PR Refactoring Validation
+
+# Trigger the workflow only on Pull Requests targeting your main branch branches
+on:
+  pull_request:
+    branches: [ main, master, develop ]
+    types: [ opened, synchronize, reopened ]
+
+# Automatically cancel older running builds if a developer pushes new commits to the same PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-test:
+    name: Java 17 Build & Security Verify
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the pull request branch code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history required for potential advanced analysis tools
+
+      # Step 2: Set up Java 17 environment with automated caching for Maven dependencies
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin' # High performance, production-ready OpenJDK distribution
+          cache: 'maven'          # Speeds up future PR builds significantly
+
+      # Step 3: Scan the refactored code for accidentally committed secrets (like smtpEmail.password tokens)
+      - name: Scan for Hardcoded Secrets
+        uses: trufflesecurity/trufflehog@main
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: HEAD
+          extra_args: --only-verified
+
+      # Step 4: Validate that code compiles and ALL custom web-slice/integration tests pass perfectly
+      - name: Execute Test Suite via Maven
+        run: mvn clean test
+
+      # Step 5: Check dependency tree vulnerabilities (Ensures Spring Boot 4.x packages don't pull insecure secondary dependencies)
+      - name: Dependency Vulnerability Audit
+        run: mvn dependency-check:check
+        continue-on-error: true # Set to true initially; change to false once your baseline dependencies are fully cleared
+
+      # Step 6: Publish Test Results back to the PR if any validation checks fail (Optional but highly recommended)
+      - name: Publish Test Report
+        uses: scacap/action-surefire-report@v1
+        if: failure() # Executes only if step 4 crashes, giving reviewers an instant breakdown of failing tests
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
