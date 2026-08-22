@@ -1,0 +1,9 @@
+email:
+  executor:
+    pool-size: ${EMAIL_EXECUTOR_POOL_SIZE:8}
+    queue-capacity: ${EMAIL_EXECUTOR_QUEUE_CAPACITY:1000}
+    shutdown-await-seconds: ${EMAIL_EXECUTOR_SHUTDOWN_AWAIT_SECONDS:60}
+
+logging:
+  level:
+    com.effcode.clean.me: INFO
