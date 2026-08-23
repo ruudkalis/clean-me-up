@@ -137,6 +137,10 @@ the container memory. For a single-instance deployment, set the SMTP variables a
 docker compose up --build
 ```
 
+Structured application logs are written to `stderr`. The container discards `stdout` so the
+legacy adapter's `System.out` output, which can include email content or credentials, is not
+emitted by the container. This is a deployment safeguard; the legacy module remains unchanged.
+
 ## CI/CD
 
 The root `Jenkinsfile` runs `mvn verify` in a Java 17 Maven container, publishes test results,
