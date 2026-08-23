@@ -3,6 +3,7 @@ package com.effcode.clean.me.rest.service;
 import com.effcode.clean.me.rest.contract.enums.EmailDeliveryStatus;
 import com.effcode.clean.me.rest.contract.EmailStatusResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -24,18 +25,20 @@ public class EmailStatusStore {
     public EmailStatusStore(
             @Value("${email.status.ttl-hours}") long ttlHours,
             @Value("${email.status.max-records}") int maxRecords) {
+        if (ttlHours < 1 || maxRecords < 1) {
+            throw new IllegalArgumentException("Email status TTL and capacity must be positive");
+        }
         this.ttl = Duration.ofHours(ttlHours);
         this.maxRecords = maxRecords;
     }
 
     public synchronized Reservation reserve(String idempotencyKey) {
-        removeExpired();
         String existingId = idByIdempotencyKey.get(idempotencyKey);
         if (existingId != null) {
             return new Reservation(entriesById.get(existingId).response(), false);
         }
 
-        while (entriesById.size() >= maxRecords) {
+        if (entriesById.size() == maxRecords) {
             removeOldest();
         }
         var entry = new Entry(UUID.randomUUID().toString(), idempotencyKey, Instant.now().plus(ttl));
@@ -45,12 +48,10 @@ public class EmailStatusStore {
     }
 
     public synchronized Optional<EmailStatusResponse> find(String id) {
-        removeExpired();
         return Optional.ofNullable(entriesById.get(id)).map(Entry::response);
     }
 
     public synchronized void update(String id, EmailDeliveryStatus status) {
-        removeExpired();
         Entry entry = entriesById.get(id);
         if (entry != null) {
             entry.status = status;
@@ -64,7 +65,8 @@ public class EmailStatusStore {
         }
     }
 
-    private void removeExpired() {
+    @Scheduled(cron = "${email.status.cleanup-cron:0 0 0 * * *}")
+    public synchronized void cleanupExpired() {
         Iterator<Map.Entry<String, Entry>> iterator = entriesById.entrySet().iterator();
         Instant now = Instant.now();
         while (iterator.hasNext()) {

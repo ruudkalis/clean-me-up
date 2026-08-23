@@ -105,6 +105,7 @@ Optional environment variables:
 | `EMAIL_SHUTDOWN_AWAIT_SECONDS` | `30` | Maximum graceful-shutdown wait for queued work. |
 | `EMAIL_STATUS_TTL_HOURS` | `24` | Lifetime of local status and idempotency records. |
 | `EMAIL_STATUS_MAX_RECORDS` | `10000` | Maximum local status and idempotency records. |
+| `EMAIL_STATUS_CLEANUP_CRON` | `0 0 0 * * *` | Daily cleanup schedule for expired local records. |
 
 Actuator exposes `health` and `info` under `/actuator`.
 

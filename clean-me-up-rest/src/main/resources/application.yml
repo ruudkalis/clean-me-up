@@ -10,6 +10,7 @@ email:
   status:
     ttl-hours: ${EMAIL_STATUS_TTL_HOURS:24}
     max-records: ${EMAIL_STATUS_MAX_RECORDS:10000}
+    cleanup-cron: ${EMAIL_STATUS_CLEANUP_CRON:0 0 0 * * *}
 
 springdoc:
   show-actuator: true

@@ -36,4 +36,14 @@ class EmailStatusStoreTest {
         assertThat(store.find(reservation.email().id())).isEmpty();
         assertThat(store.reserve("idempotency-key").created()).isTrue();
     }
+
+    @Test
+    void evictsOnlyTheOldestRecordWhenAtCapacity() {
+        var limitedStore = new EmailStatusStore(24, 1);
+        var first = limitedStore.reserve("first-key");
+        var second = limitedStore.reserve("second-key");
+
+        assertThat(limitedStore.find(first.email().id())).isEmpty();
+        assertThat(limitedStore.find(second.email().id())).isPresent();
+    }
 }
