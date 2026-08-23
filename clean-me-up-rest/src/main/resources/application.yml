@@ -1,26 +1,21 @@
-spring:
-  application:
-    name: clean-me-up-rest
-  profiles:
-    default: dev
-
 smtp:
   username: ${SMTP_USERNAME}
   password: ${SMTP_PASSWORD}
 
 email:
-  security:
-    username: ${EMAIL_API_USERNAME}
-    password: ${EMAIL_API_PASSWORD}
-    requests-per-minute: ${EMAIL_API_REQUESTS_PER_MINUTE:60}
-    burst-capacity: ${EMAIL_API_BURST_CAPACITY:20}
-  delivery:
-    retry:
-      max-attempts: ${EMAIL_RETRY_MAX_ATTEMPTS:3}
-      initial-delay-millis: ${EMAIL_RETRY_INITIAL_DELAY_MILLIS:250}
-      multiplier: ${EMAIL_RETRY_MULTIPLIER:2.0}
-      max-delay-millis: ${EMAIL_RETRY_MAX_DELAY_MILLIS:5000}
+  executor:
+    workers: ${EMAIL_EXECUTOR_WORKERS:1}
+    queue-capacity: ${EMAIL_QUEUE_CAPACITY:100}
+    shutdown-await-seconds: ${EMAIL_SHUTDOWN_AWAIT_SECONDS:30}
+  status:
+    ttl-hours: ${EMAIL_STATUS_TTL_HOURS:24}
+    max-records: ${EMAIL_STATUS_MAX_RECORDS:10000}
 
-logging:
-  level:
-    root: INFO
+springdoc:
+  show-actuator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
