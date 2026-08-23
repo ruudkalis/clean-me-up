@@ -81,11 +81,11 @@ provides basic backpressure without retry or persistence. Delivery failures are 
 is lost if the process stops.
 
 Each response includes an `X-Request-Id` UUID. The same ID appears in the related request and
-delivery log lines. Clients must provide a unique `Idempotency-Key` UUID for each logical email
-operation. Repeating a key returns its original email ID and does not queue another delivery;
-reusing it for a different payload still returns the original ID. Idempotency and delivery records
-expire after 24 hours; the oldest records are evicted once the local store reaches 10,000 entries.
-This is not a durable or multi-instance guarantee.
+delivery log lines. Clients must provide a unique `Idempotency-Key` UUID (up to 128 characters)
+for each logical email operation. Repeating a key returns its original email ID and does not queue
+another delivery; reusing it for a different payload still returns the original ID. Idempotency and
+delivery records expire after 24 hours; the oldest records are evicted once the local store reaches
+10,000 entries. This is not a durable or multi-instance guarantee.
 
 ## Configuration
 

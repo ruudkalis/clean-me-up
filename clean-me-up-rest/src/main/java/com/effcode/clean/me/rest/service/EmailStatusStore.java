@@ -3,7 +3,6 @@ package com.effcode.clean.me.rest.service;
 import com.effcode.clean.me.rest.contract.enums.EmailDeliveryStatus;
 import com.effcode.clean.me.rest.contract.EmailStatusResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
@@ -65,7 +64,6 @@ public class EmailStatusStore {
         }
     }
 
-    @Scheduled(cron = "${email.status.cleanup-cron:0 0 0 * * *}")
     public synchronized void cleanupExpired() {
         Iterator<Map.Entry<String, Entry>> iterator = entriesById.entrySet().iterator();
         Instant now = Instant.now();

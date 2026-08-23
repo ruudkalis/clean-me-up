@@ -64,6 +64,15 @@ class EmailControllerTest {
     }
 
     @Test
+    void rejectsAnOversizedIdempotencyKey() throws Exception {
+        mockMvc.perform(post("/v1/emails")
+                        .header("Idempotency-Key", "a".repeat(129))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(validRequest()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void returnsTheEmailStatus() throws Exception {
         when(emailHandler.status("email-1"))
                 .thenReturn(Optional.of(new EmailStatusResponse("email-1", EmailDeliveryStatus.DELIVERED)));
