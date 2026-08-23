@@ -10,7 +10,7 @@ Send an email using:
 ```http
 POST /v1/emails
 Content-Type: application/json
-Authorization: Basic <credentials>
+Idempotency-Key: <client-generated-uuid>
 ```
 
 Example request:
@@ -29,8 +29,8 @@ Example request:
 Example using `curl`:
 
 ```bash
-curl -u "$EMAIL_API_USERNAME:$EMAIL_API_PASSWORD" \
-  -H "Content-Type: application/json" \
+curl -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen | tr '[:upper:]' '[:lower:]')" \
   -d '{
     "receivers": ["receiver@example.com"],
     "subject": "Example subject",
@@ -43,31 +43,49 @@ Responses:
 
 | Status | Meaning |
 |---|---|
-| `202 Accepted` | The request passed validation and was accepted by the local executor. It does not guarantee delivery. |
-| `400 Bad Request` | The JSON is malformed or the email request violates the request policy. |
-| `401 Unauthorized` | Authentication is absent or invalid. |
-| `429 Too Many Requests` | The authenticated client exceeded its rate limit or the executor queue is full. |
+| `202 Accepted` | The request is waiting in the local email queue; the response includes its ID. |
+| `400 Bad Request` | The JSON is malformed or required email fields are invalid. |
+| `429 Too Many Requests` | The local email queue is full. |
+
+Check a request with `GET /v1/emails/{id}`. It returns `QUEUED`, `PROCESSING`, `DELIVERED`, or
+`FAILED`; unknown or expired IDs return `404`.
+
+## Service behavior
+
+Clean Me Up accepts email requests asynchronously, deduplicates retries by `Idempotency-Key`, and
+exposes delivery state by ID. Work is queued in memory and passed to the legacy SMTP adapter, so
+queue and status data are local rather than durable or shared across instances.
+
+For implementation details, configuration, and operational boundaries, see the
+[service functionality guide](SERVICE_FUNCTIONALITY.md).
+
+## API documentation
+
+Swagger UI is available at [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
+The OpenAPI specification is available as JSON at `/v3/api-docs` and YAML at `/v3/api-docs.yaml`.
+The Swagger UI includes the Emails API and a separate Actuator group for the exposed `health` and
+`info` endpoints.
 
 ## Security
 
-The API uses stateless HTTP Basic authentication. Credentials are supplied through environment
-variables and the configured password must contain at least 16 characters.
+The API is currently public. `JwtValidationFilter` is a pass-through placeholder for a future JWT
+integration; it does not authenticate or validate requests.
 
-HTTP Basic credentials must only be transported over HTTPS. TLS enforcement and termination are
-the responsibility of the deployment ingress or reverse proxy.
+Add real authentication at the edge or implement this filter only when the token issuer, claims,
+and authorization rules are known.
 
-Rate limiting uses an in-memory token bucket for each authenticated principal. A rejected request
-returns `429 Too Many Requests` with a `Retry-After` header.
+## Delivery
 
-## Processing and retries
+The request is placed on a single-worker, in-memory queue with room for 100 waiting requests. This
+provides basic backpressure without retry or persistence. Delivery failures are logged; queued work
+is lost if the process stops.
 
-Validated requests are copied into an immutable legacy payload and submitted to a bounded local
-executor. When the legacy sender throws a runtime exception, delivery is retried using randomized
-exponential backoff.
-
-After all attempts are exhausted, the request is passed to `EmailDeliveryFailureHandler`. The
-current `LoggingEmailDeliveryFailureHandler` records only the attempt count, receiver count, and
-exception; it does not log the message body or receiver addresses.
+Each response includes an `X-Request-Id` UUID. The same ID appears in the related request and
+delivery log lines. Clients must provide a unique `Idempotency-Key` UUID for each logical email
+operation. Repeating a key returns its original email ID and does not queue another delivery;
+reusing it for a different payload still returns the original ID. Idempotency and delivery records
+expire after 24 hours; the oldest records are evicted once the local store reaches 10,000 entries.
+This is not a durable or multi-instance guarantee.
 
 ## Configuration
 
@@ -75,8 +93,6 @@ Required environment variables:
 
 | Variable | Description |
 |---|---|
-| `EMAIL_API_USERNAME` | HTTP Basic username used by API clients. |
-| `EMAIL_API_PASSWORD` | HTTP Basic password; minimum length is 16 characters. |
 | `SMTP_USERNAME` | Username passed to the legacy SMTP payload. |
 | `SMTP_PASSWORD` | Password passed to the legacy SMTP payload. |
 
@@ -84,33 +100,49 @@ Optional environment variables:
 
 | Variable | Default | Description |
 |---|---:|---|
-| `EMAIL_API_REQUESTS_PER_MINUTE` | `60` | Token refill rate for each authenticated principal. |
-| `EMAIL_API_BURST_CAPACITY` | `20` | Maximum immediately available requests per principal. |
-| `EMAIL_RETRY_MAX_ATTEMPTS` | `3` | Total delivery attempts, including the initial attempt. |
-| `EMAIL_RETRY_INITIAL_DELAY_MILLIS` | `250` | Initial retry delay in milliseconds. |
-| `EMAIL_RETRY_MULTIPLIER` | `2.0` | Exponential delay multiplier. |
-| `EMAIL_RETRY_MAX_DELAY_MILLIS` | `5000` | Maximum retry delay in milliseconds. |
-| `EMAIL_EXECUTOR_POOL_SIZE` | profile-specific | Number of delivery worker threads. |
-| `EMAIL_EXECUTOR_QUEUE_CAPACITY` | profile-specific | Maximum number of waiting email requests. |
-| `EMAIL_EXECUTOR_SHUTDOWN_AWAIT_SECONDS` | profile-specific | Graceful-shutdown wait period. |
+| `EMAIL_EXECUTOR_WORKERS` | `1` | Concurrent email deliveries. Use `2` as the initial maximum on a micro instance. |
+| `EMAIL_QUEUE_CAPACITY` | `100` | Waiting email requests before the API returns `429`. |
+| `EMAIL_SHUTDOWN_AWAIT_SECONDS` | `30` | Maximum graceful-shutdown wait for queued work. |
+| `EMAIL_STATUS_TTL_HOURS` | `24` | Lifetime of local status and idempotency records. |
+| `EMAIL_STATUS_MAX_RECORDS` | `10000` | Maximum local status and idempotency records. |
 
-The `dev` and `prod` profiles provide different executor defaults in `application-dev.yml` and
-`application-prod.yml`.
+Actuator exposes `health` and `info` under `/actuator`.
+
+## Container and deployment
+
+Build the Java 17 container image from the repository root:
+
+```bash
+mvn -pl clean-me-up-rest -am package -DskipTests
+docker build -t clean-me-up-rest:local .
+```
+
+The Dockerfile is runtime-only: Jenkins creates the JAR and runs `mvn verify` before the image
+build. The Maven command above is only needed when building an image locally.
+
+Run it by providing the SMTP credentials at runtime:
+
+```bash
+docker run --rm --memory=1g -p 8080:8080 \
+  -e SMTP_USERNAME=example-user \
+  -e SMTP_PASSWORD=example-password \
+  clean-me-up-rest:local
+```
+
+The image exposes a Docker health check for `/actuator/health` and limits the JVM heap to 50% of
+the container memory. For a single-instance deployment, set the SMTP variables and run:
+
+```bash
+docker compose up --build
+```
+
+## CI/CD
+
+The root `Jenkinsfile` runs `mvn verify` in a Java 17 Maven container, publishes test results,
+builds the application image, then performs a local mock deployment. A test failure stops the
+pipeline before either later stage can run. Jenkins requires a Docker-capable agent labelled
+`docker` and the Docker Pipeline plugin.
 
 ## Operational limitations
 
-- `202 Accepted` confirms local acceptance only, not successful email delivery.
-- The executor queue is held in memory. Queued requests are lost if the process terminates before
-  they are delivered.
-- Retry backoff waits on an executor worker thread. This retains bounded backpressure but reduces
-  delivery throughput during prolonged downstream failures.
-- The failure handler is not a durable dead-letter store. Exhausted deliveries cannot currently be
-  replayed and failure information is lost when the process restarts.
-- Rate-limit state is local to one application instance and resets on restart. Multiple replicas do
-  not share limits; cluster-wide enforcement requires a gateway or distributed store.
-- HTTP Basic authentication depends on HTTPS being enforced by the surrounding infrastructure.
-- The application targets Java 25 and requires a Java 25 JDK for its normal Maven build.
-
-For stronger delivery guarantees, replace the local queue and logging failure handler with durable
-storage or a message broker. For distributed rate limiting, enforce the policy at the API gateway or
-back it with shared state.
+- The application and supplied Docker image require Java 17 or newer.
