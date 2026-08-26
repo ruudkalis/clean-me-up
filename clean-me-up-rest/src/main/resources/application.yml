@@ -1,0 +1,22 @@
+smtp:
+  username: ${SMTP_USERNAME}
+  password: ${SMTP_PASSWORD}
+
+email:
+  executor:
+    workers: ${EMAIL_EXECUTOR_WORKERS:1}
+    queue-capacity: ${EMAIL_QUEUE_CAPACITY:100}
+    shutdown-await-seconds: ${EMAIL_SHUTDOWN_AWAIT_SECONDS:30}
+  status:
+    ttl-hours: ${EMAIL_STATUS_TTL_HOURS:24}
+    max-records: ${EMAIL_STATUS_MAX_RECORDS:10000}
+    cleanup-cron: ${EMAIL_STATUS_CLEANUP_CRON:0 0 0 * * *}
+
+springdoc:
+  show-actuator: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
