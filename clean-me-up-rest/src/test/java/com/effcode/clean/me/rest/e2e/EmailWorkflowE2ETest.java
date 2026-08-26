@@ -43,7 +43,6 @@ class EmailWorkflowE2ETest {
         ResponseEntity<EmailStatusResponse> duplicate = post(request, "email-workflow-key");
 
         assertThat(first.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        assertThat(first.getHeaders().getFirst("X-Request-Id")).isNotBlank();
         assertThat(first.getBody()).isNotNull();
         assertThat(first.getBody().status()).isEqualTo(EmailDeliveryStatus.QUEUED);
         assertThat(duplicate.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);

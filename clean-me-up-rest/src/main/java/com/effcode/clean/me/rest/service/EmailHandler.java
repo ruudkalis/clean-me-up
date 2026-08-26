@@ -4,12 +4,10 @@ import com.effcode.clean.me.rest.contract.SendEmailRequest;
 import com.effcode.clean.me.rest.config.SmtpProperties;
 import com.effcode.clean.me.rest.contract.enums.EmailDeliveryStatus;
 import com.effcode.clean.me.rest.contract.EmailStatusResponse;
-import com.effcode.clean.me.rest.logging.RequestIdFilter;
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.http.HttpStatus;
@@ -47,14 +45,13 @@ public class EmailHandler {
         }
 
         var email = toSmtpEmail(request);
-        String requestId = MDC.get(RequestIdFilter.MDC_KEY);
         try {
-            emailExecutor.execute(() -> deliver(reservation.email().id(), email, requestId));
+            emailExecutor.execute(() -> deliver(reservation.email().id(), email));
             log.info("Email {} queued for {} receiver(s)", reservation.email().id(), email.adrs.length);
             return reservation.email();
         } catch (TaskRejectedException exception) {
             statusStore.remove(reservation.email().id());
-            log.warn("Email queue is full; rejecting request for {} receiver(s)", email.adrs.length);
+            log.warn("Email {} rejected because the queue is full", reservation.email().id());
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Email queue is full", exception);
         }
     }
@@ -73,10 +70,7 @@ public class EmailHandler {
         return email;
     }
 
-    private void deliver(String emailId, SmtpEmail email, String requestId) {
-        if (requestId != null) {
-            MDC.put(RequestIdFilter.MDC_KEY, requestId);
-        }
+    private void deliver(String emailId, SmtpEmail email) {
         try {
             statusStore.update(emailId, EmailDeliveryStatus.PROCESSING);
             smtpHandler.post(email);
@@ -85,8 +79,6 @@ public class EmailHandler {
         } catch (RuntimeException exception) {
             statusStore.update(emailId, EmailDeliveryStatus.FAILED);
             log.error("Email {} delivery failed for {} receiver(s)", emailId, email.adrs.length, exception);
-        } finally {
-            MDC.remove(RequestIdFilter.MDC_KEY);
         }
     }
 
