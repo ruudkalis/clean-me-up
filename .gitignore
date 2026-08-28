@@ -1,0 +1,40 @@
+# Maven
+target/
+
+# Compiled / packaged
+*.class
+*.jar
+
+# Logs
+*.log
+logs/
+
+# Secrets & local config
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# IDE — IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# IDE — Eclipse
+.classpath
+.project
+.settings/
+
+# IDE — VS Code (local overrides only)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java tooling
+hs_err_pid*
+replay_pid*
