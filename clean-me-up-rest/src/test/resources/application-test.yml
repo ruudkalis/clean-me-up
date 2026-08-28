@@ -1,0 +1,26 @@
+# Overrides on top of the main application.yml, activated via @ActiveProfiles("test").
+spring:
+  datasource:
+    url: jdbc:h2:mem:cleanmeup-test;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+email:
+  smtp:
+    username: test-user
+    password: test-password
+  retry:
+    # The sweep bean stays available, but the tests drive it explicitly instead
+    # of waiting for a timer - hence the effectively infinite interval.
+    enabled: true
+    max-attempts: 3
+    initial-backoff: 0s
+    max-backoff: 0s
+    scan-interval-ms: 3600000
+    initial-scan-delay-ms: 3600000
+
+logging:
+  level:
+    root: warn
+    com.effcode.clean.me: debug

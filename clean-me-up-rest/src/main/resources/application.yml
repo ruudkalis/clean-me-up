@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: clean-me-up-rest
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    throw-exception-if-no-handler-found: true
+  resources:
+    add-mappings: false
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:cleanmeup;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Fine for the in-memory default; a real deployment should use Flyway/Liquibase.
+      ddl-auto: update
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+email:
+  smtp:
+    # Never commit real credentials - supplied by the runtime environment.
+    username: ${SMTP_USERNAME:foo}
+    password: ${SMTP_PASSWORD:secret}
+  retry:
+    enabled: ${RETRY_ENABLED:true}
+    max-attempts: ${RETRY_MAX_ATTEMPTS:5}
+    initial-backoff: 30s
+    max-backoff: 30m
+    multiplier: 2
+    batch-size: 50
+    scan-interval-ms: ${RETRY_SCAN_INTERVAL_MS:30000}
+    initial-scan-delay-ms: 10000
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only what is needed for orchestration - nothing more is exposed.
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: info
+    com.effcode.clean.me: ${APP_LOG_LEVEL:info}
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
