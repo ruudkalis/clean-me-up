@@ -1,28 +1,28 @@
 package com.effcode.clean.me.rest.api;
 
+import com.effcode.clean.me.rest.api.dto.EmailRequest;
 import com.effcode.clean.me.rest.service.EmailService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
+@RequestMapping("/api/v1/emails")
 public class EmailController {
 
-    @Autowired
-    EmailService emailService;
+    private final EmailService emailService;
 
-    @RequestMapping("/")
-    public ResponseEntity<Void> send(@RequestParam String adr, @RequestParam String subject,
-                                     @RequestParam String content) {
-        boolean state = emailService.send(adr, subject, content);
-        if (state) {
-            return new ResponseEntity<Void>(HttpStatus.OK);
-        } else {
-            return new ResponseEntity<Void>(HttpStatus.BAD_REQUEST);
-        }
+    public EmailController(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
+    @PostMapping
+    public ResponseEntity<Void> send(@RequestBody EmailRequest request) {
+        emailService.send(request.getAdr(), request.getSubject(), request.getContent());
+        return ResponseEntity.status(HttpStatus.CREATED).build(); //no response body needed, empty location header - no id.
     }
 
 }
