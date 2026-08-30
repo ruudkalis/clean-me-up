@@ -1,9 +1,22 @@
 package com.effcode.clean.me.rest.api.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class EmailRequest {
 
+    public static final int MAX_CONTENT_LENGTH = 65_000;
+
+    @NotBlank
+    @Email
     private String adr;
+
+    @NotBlank
     private String subject;
+
+    @NotBlank
+    @Size(max = MAX_CONTENT_LENGTH)
     private String content;
 
     public EmailRequest() {

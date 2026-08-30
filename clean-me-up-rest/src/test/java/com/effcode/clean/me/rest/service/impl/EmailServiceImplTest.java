@@ -1,9 +1,6 @@
 package com.effcode.clean.me.rest.service.impl;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.effcode.clean.me.support.SmtpEmail;
@@ -15,8 +12,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @ExtendWith(MockitoExtension.class)
 class EmailServiceImplTest {
+
+    private static final String ADDRESS = "user@example.com";
+    private static final String SUBJECT = "Subject";
+    private static final String CONTENT = "Body";
 
     @Mock
     private SmtpHandler smtpHandler;
@@ -24,16 +27,9 @@ class EmailServiceImplTest {
     @InjectMocks
     private EmailServiceImpl emailService;
 
-    private static final String ADDRESS = "user@example.com";
-    private static final String SUBJECT = "Subject";
-    private static final String CONTENT = "Body";
-    private static final int MAX_CONTENT_LENGTH = 65_000;
-
     @Test
-    void send_validRequest_postsEmailAndReturnsTrue() {
-        boolean result = emailService.send(ADDRESS, SUBJECT, CONTENT);
-
-        assertThat(result).isTrue();
+    void send_postsEmailToSmtpHandler() {
+        emailService.send(ADDRESS, SUBJECT, CONTENT);
 
         ArgumentCaptor<SmtpEmail> captor = ArgumentCaptor.forClass(SmtpEmail.class);
         verify(smtpHandler).post(captor.capture());
@@ -42,42 +38,6 @@ class EmailServiceImplTest {
         assertThat(email.adrs).containsExactly(ADDRESS);
         assertThat(email.subject).isEqualTo(SUBJECT);
         assertThat(email.content).isEqualTo(CONTENT);
-    }
-
-    @Test
-    void send_nullSubject_returnsFalseAndDoesNotPost() {
-        boolean result = emailService.send(ADDRESS, null, CONTENT);
-
-        assertThat(result).isFalse();
-        verify(smtpHandler, never()).post(any());
-    }
-
-    @Test
-    void send_contentExceedsMaxLength_returnsFalseAndDoesNotPost() {
-        String tooLong = "x".repeat(MAX_CONTENT_LENGTH + 1);
-
-        boolean result = emailService.send(ADDRESS, SUBJECT, tooLong);
-
-        assertThat(result).isFalse();
-        verify(smtpHandler, never()).post(any());
-    }
-
-    @Test
-    void send_contentAtMaxLength_postsEmailAndReturnsTrue() {
-        String maxLength = "x".repeat(MAX_CONTENT_LENGTH);
-
-        boolean result = emailService.send(ADDRESS, SUBJECT, maxLength);
-
-        assertThat(result).isTrue();
-        verify(smtpHandler).post(any(SmtpEmail.class));
-    }
-
-    @Test
-    void send_nullContent_throwsNullPointerException() {
-        assertThatThrownBy(() -> emailService.send(ADDRESS, SUBJECT, null))
-                .isInstanceOf(NullPointerException.class);
-
-        verify(smtpHandler, never()).post(any());
     }
 
 }

@@ -1,34 +1,26 @@
 package com.effcode.clean.me.rest.service.impl;
 
 import com.effcode.clean.me.rest.service.EmailService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
-
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
 @Component
 public class EmailServiceImpl implements EmailService {
 
-    @Autowired
-    SmtpHandler smtpHandler;
+    private static final Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
 
-    Logger log = LoggerFactory.getLogger(EmailServiceImpl.class);
+    private final SmtpHandler smtpHandler;
 
-    public boolean send(String adr, String subject, String content) {
-        log.debug("Adr: " + adr);
-        log.debug("Subject: " + subject);
-        log.debug("Content: " + content);
-        if (subject == null) {
-            log.error("Subject is null");
-            return false;
-        }
-        if (content.length() > 65000) {
-            log.error("Content to BIG: " + content.length());
-            return false;
-        }
+    public EmailServiceImpl(SmtpHandler smtpHandler) {
+        this.smtpHandler = smtpHandler;
+    }
+
+    @Override
+    public void send(String adr, String subject, String content) {
+        log.debug("Sending email");
         SmtpEmail smtpEmail = new SmtpEmail();
         smtpEmail.adrs = new String[]{adr};
         smtpEmail.content = content;
@@ -36,8 +28,7 @@ public class EmailServiceImpl implements EmailService {
         smtpEmail.password = "secret";
         smtpEmail.username = "foo";
         smtpHandler.post(smtpEmail);
-        log.info("Send email. Adr: " + adr + ", Subject: " + subject);
-        return true;
+        log.info("Email sent");
     }
 
 }
