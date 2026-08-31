@@ -1,0 +1,25 @@
+smtp:
+  username: ${SMTP_USERNAME:}
+  password: ${SMTP_PASSWORD:}
+
+api:
+  security:
+    enabled: true
+    api-keys: ${API_KEYS:}
+    permitted-path-prefixes:
+      - /v3/api-docs
+      - /swagger-ui
+
+resilience4j:
+  ratelimiter:
+    instances:
+      sendEmail:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 0
+
+logging:
+  level:
+    root: INFO
+    com.effcode.clean.me.rest: INFO
+    org.springframework: WARN

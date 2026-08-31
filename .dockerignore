@@ -1,0 +1,8 @@
+**/.git
+**/.idea
+**/*.iml
+**/target
+**/.cursor
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
