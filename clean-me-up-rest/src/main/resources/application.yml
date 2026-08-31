@@ -2,6 +2,11 @@ smtp:
   username: ${SMTP_USERNAME:}
   password: ${SMTP_PASSWORD:}
 
+api:
+  security:
+    enabled: true
+    api-keys: ${API_KEYS:}
+
 logging:
   level:
     root: INFO
