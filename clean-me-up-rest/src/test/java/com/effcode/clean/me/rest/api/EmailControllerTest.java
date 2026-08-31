@@ -1,6 +1,8 @@
 package com.effcode.clean.me.rest.api;
 
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -18,6 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.effcode.clean.me.rest.api.dto.EmailRequest;
+import com.effcode.clean.me.rest.error.EmailDeliveryException;
 import com.effcode.clean.me.rest.error.GlobalExceptionHandler;
 import com.effcode.clean.me.rest.service.EmailService;
 
@@ -112,6 +115,21 @@ class EmailControllerTest {
         .andExpect(jsonPath("$.title").value("Malformed JSON"));
 
     verifyNoInteractions(emailService);
+  }
+
+  @Test
+  void send_smtpDeliveryFailure_returnsBadGateway() throws Exception {
+    doThrow(new EmailDeliveryException(new RuntimeException("SMTP connection refused")))
+        .when(emailService).send(anyString(), anyString(), anyString());
+
+    mockMvc.perform(post("/api/v1/emails")
+            .contentType(APPLICATION_JSON)
+            .content(defaultRequest().toJson()))
+        .andExpect(status().isBadGateway())
+        .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.title").value("Email delivery failed"))
+        .andExpect(jsonPath("$.status").value(502))
+        .andExpect(jsonPath("$.detail").value("Email could not be delivered."));
   }
 
   private EmailRequestBuilder defaultRequest() {

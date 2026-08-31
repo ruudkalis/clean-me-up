@@ -47,6 +47,18 @@ public class GlobalExceptionHandler {
     return problemResponse(body);
   }
 
+  @ExceptionHandler(EmailDeliveryException.class)
+  public ResponseEntity<ProblemDetail> handleEmailDeliveryFailure(EmailDeliveryException ex) {
+    log.error("Email delivery failed", ex);
+
+    ProblemDetail body = ProblemDetail.forStatusAndDetail(
+        HttpStatus.BAD_GATEWAY,
+        "Email could not be delivered.");
+    body.setTitle("Email delivery failed");
+
+    return problemResponse(body);
+  }
+
   private ResponseEntity<ProblemDetail> problemResponse(ProblemDetail body) {
     return ResponseEntity.status(body.getStatus())
         .contentType(MediaType.APPLICATION_PROBLEM_JSON)

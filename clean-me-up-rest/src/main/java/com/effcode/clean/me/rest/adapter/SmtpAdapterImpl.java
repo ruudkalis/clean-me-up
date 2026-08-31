@@ -2,6 +2,7 @@ package com.effcode.clean.me.rest.adapter;
 
 import org.springframework.stereotype.Component;
 
+import com.effcode.clean.me.rest.error.EmailDeliveryException;
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
 
@@ -22,7 +23,11 @@ public class SmtpAdapterImpl implements SmtpAdapter {
     smtpEmail.content = content;
     smtpEmail.username = "foo";
     smtpEmail.password = "secret";
-    smtpHandler.post(smtpEmail);
+    try {
+      smtpHandler.post(smtpEmail);
+    } catch (Exception ex) {
+      throw new EmailDeliveryException(ex);
+    }
   }
 
 }
