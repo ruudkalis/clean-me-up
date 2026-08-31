@@ -44,7 +44,7 @@ class EmailControllerTest {
   private EmailService emailService;
 
   @Test
-  void send_validRequest_returnsCreated() throws Exception {
+  void sendEmail_whenRequestValid_returnsCreated() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON)
             .content(defaultRequest().toJson()))
@@ -54,7 +54,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_blankSubject_returnsBadRequestWithValidationError() throws Exception {
+  void sendEmail_whenSubjectBlank_returnsBadRequestWithValidationError() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON)
             .content(defaultRequest().subject("  ").toJson()))
@@ -69,7 +69,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_invalidEmail_returnsBadRequestWithValidationError() throws Exception {
+  void sendEmail_whenEmailInvalid_returnsBadRequestWithValidationError() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON)
             .content(defaultRequest().adr("not-an-email").toJson()))
@@ -81,7 +81,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_contentTooLong_returnsBadRequestWithValidationError() throws Exception {
+  void sendEmail_whenContentTooLong_returnsBadRequestWithValidationError() throws Exception {
     String tooLong = "x".repeat(EmailRequest.MAX_CONTENT_LENGTH + 1);
 
     mockMvc.perform(post("/api/v1/emails")
@@ -95,7 +95,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_malformedJson_returnsBadRequest() throws Exception {
+  void sendEmail_whenJsonMalformed_returnsBadRequest() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON)
             .content("{ not-json"))
@@ -107,7 +107,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_emptyBody_returnsBadRequest() throws Exception {
+  void sendEmail_whenBodyEmpty_returnsBadRequest() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON))
         .andExpect(status().isBadRequest())
@@ -118,7 +118,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_smtpDeliveryFailure_returnsBadGateway() throws Exception {
+  void sendEmail_whenSmtpDeliveryFails_returnsBadGateway() throws Exception {
     doThrow(new EmailDeliveryException(new RuntimeException("SMTP connection refused")))
         .when(emailService).send(anyString(), anyString(), anyString());
 
@@ -133,7 +133,7 @@ class EmailControllerTest {
   }
 
   @Test
-  void send_unexpectedFailure_returnsInternalServerError() throws Exception {
+  void sendEmail_whenUnexpectedFailure_returnsInternalServerError() throws Exception {
     doThrow(new RuntimeException("unexpected"))
         .when(emailService).send(anyString(), anyString(), anyString());
 

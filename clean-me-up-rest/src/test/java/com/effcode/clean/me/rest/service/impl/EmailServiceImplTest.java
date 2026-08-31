@@ -25,7 +25,7 @@ class EmailServiceImplTest {
   private EmailServiceImpl emailService;
 
   @Test
-  void send_delegatesToSmtpAdapter() {
+  void sendEmail_whenCalled_delegatesToSmtpAdapter() {
     emailService.send(ADDRESS, SUBJECT, CONTENT);
 
     verify(smtpAdapter).send(eq(ADDRESS), eq(SUBJECT), eq(CONTENT));

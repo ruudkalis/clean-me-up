@@ -19,14 +19,14 @@ class ApiSecurityPropertiesValidationTest {
       .withBean(JsonMapper.class, () -> JsonMapper.builder().build());
 
   @Test
-  void failsWhenSecurityEnabledWithoutApiKey() {
+  void apiSecurityProperties_whenSecurityEnabledWithoutApiKey_contextFailsToStart() {
     contextRunner
         .withPropertyValues("api.security.enabled=true", "api.security.api-keys=")
         .run(context -> assertThat(context).hasFailed());
   }
 
   @Test
-  void startsWhenSecurityDisabledWithoutApiKey() {
+  void apiSecurityProperties_whenSecurityDisabledWithoutApiKey_contextStarts() {
     contextRunner
         .withPropertyValues("api.security.enabled=false")
         .run(context -> assertThat(context).hasNotFailed());

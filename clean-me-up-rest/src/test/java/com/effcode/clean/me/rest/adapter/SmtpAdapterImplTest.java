@@ -42,7 +42,7 @@ class SmtpAdapterImplTest {
   }
 
   @Test
-  void send_mapsFieldsAndPostsToSmtpHandler() {
+  void sendEmail_whenCalled_mapsFieldsAndPostsToSmtpHandler() {
     smtpAdapter.send(ADDRESS, SUBJECT, CONTENT);
 
     ArgumentCaptor<SmtpEmail> captor = ArgumentCaptor.forClass(SmtpEmail.class);
@@ -57,7 +57,7 @@ class SmtpAdapterImplTest {
   }
 
   @Test
-  void send_whenSmtpHandlerFails_wrapsInEmailDeliveryException() {
+  void sendEmail_whenSmtpHandlerFails_wrapsInEmailDeliveryException() {
     RuntimeException cause = new RuntimeException("SMTP connection refused");
     doThrow(cause).when(smtpHandler).post(any(SmtpEmail.class));
 

@@ -52,7 +52,7 @@ class EmailControllerSecurityTest {
   private EmailService emailService;
 
   @Test
-  void send_withoutApiKey_returnsUnauthorized() throws Exception {
+  void sendEmail_whenApiKeyMissing_returnsUnauthorized() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .contentType(APPLICATION_JSON)
             .content(requestJson()))
@@ -66,7 +66,7 @@ class EmailControllerSecurityTest {
   }
 
   @Test
-  void send_withInvalidApiKey_returnsUnauthorized() throws Exception {
+  void sendEmail_whenApiKeyInvalid_returnsUnauthorized() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .header(ApiKeyAuthFilter.API_KEY_HEADER, "wrong-key")
             .contentType(APPLICATION_JSON)
@@ -78,7 +78,7 @@ class EmailControllerSecurityTest {
   }
 
   @Test
-  void send_withValidApiKey_returnsCreated() throws Exception {
+  void sendEmail_whenApiKeyValid_returnsCreated() throws Exception {
     mockMvc.perform(post("/api/v1/emails")
             .header(ApiKeyAuthFilter.API_KEY_HEADER, API_KEY)
             .contentType(APPLICATION_JSON)

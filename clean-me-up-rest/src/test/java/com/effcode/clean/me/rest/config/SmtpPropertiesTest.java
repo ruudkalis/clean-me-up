@@ -13,7 +13,7 @@ class SmtpPropertiesTest {
       .withUserConfiguration(TestConfig.class);
 
   @Test
-  void bindsCredentialsFromProperties() {
+  void smtpProperties_whenCredentialsProvided_bindsUsernameAndPassword() {
     contextRunner
         .withPropertyValues(
             "smtp.username=test-user",

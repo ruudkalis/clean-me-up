@@ -49,7 +49,7 @@ class ApiKeyAuthFilterTest {
   }
 
   @Test
-  void allowsRequestWhenSecurityDisabled() throws Exception {
+  void apiKeyAuthFilter_whenSecurityDisabled_allowsRequestThrough() throws Exception {
     securityProperties.setEnabled(false);
 
     filter.doFilterInternal(request, response, filterChain);
@@ -59,7 +59,7 @@ class ApiKeyAuthFilterTest {
   }
 
   @Test
-  void allowsRequestWithValidApiKey() throws Exception {
+  void apiKeyAuthFilter_whenApiKeyValid_allowsRequestThrough() throws Exception {
     when(request.getHeader(ApiKeyAuthFilter.API_KEY_HEADER)).thenReturn(VALID_KEY);
 
     filter.doFilterInternal(request, response, filterChain);
@@ -68,7 +68,7 @@ class ApiKeyAuthFilterTest {
   }
 
   @Test
-  void allowsRequestWithAnyConfiguredApiKey() throws Exception {
+  void apiKeyAuthFilter_whenAlternateApiKeyValid_allowsRequestThrough() throws Exception {
     when(request.getHeader(ApiKeyAuthFilter.API_KEY_HEADER)).thenReturn("alternate-key");
 
     filter.doFilterInternal(request, response, filterChain);
@@ -77,7 +77,7 @@ class ApiKeyAuthFilterTest {
   }
 
   @Test
-  void rejectsRequestWithMissingApiKey() throws Exception {
+  void apiKeyAuthFilter_whenApiKeyMissing_rejectsWithUnauthorized() throws Exception {
     when(request.getHeader(ApiKeyAuthFilter.API_KEY_HEADER)).thenReturn(null);
 
     filter.doFilterInternal(request, response, filterChain);
@@ -90,7 +90,7 @@ class ApiKeyAuthFilterTest {
   }
 
   @Test
-  void rejectsRequestWithInvalidApiKey() throws Exception {
+  void apiKeyAuthFilter_whenApiKeyInvalid_rejectsWithUnauthorized() throws Exception {
     when(request.getHeader(ApiKeyAuthFilter.API_KEY_HEADER)).thenReturn("wrong-key");
 
     filter.doFilterInternal(request, response, filterChain);

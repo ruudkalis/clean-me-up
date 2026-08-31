@@ -13,14 +13,14 @@ class SmtpPropertiesValidationTest {
       .withUserConfiguration(TestConfig.class);
 
   @Test
-  void failsWhenSmtpCredentialsMissing() {
+  void smtpProperties_whenCredentialsMissing_contextFailsToStart() {
     contextRunner
         .withPropertyValues("smtp.username=", "smtp.password=")
         .run(context -> assertThat(context).hasFailed());
   }
 
   @Test
-  void startsWhenSmtpCredentialsPresent() {
+  void smtpProperties_whenCredentialsPresent_contextStarts() {
     contextRunner
         .withPropertyValues(
             "smtp.username=test-user",
