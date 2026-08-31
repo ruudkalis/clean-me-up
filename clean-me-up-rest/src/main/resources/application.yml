@@ -6,6 +6,9 @@ api:
   security:
     enabled: true
     api-keys: ${API_KEYS:}
+    permitted-path-prefixes:
+      - /v3/api-docs
+      - /swagger-ui
 
 resilience4j:
   ratelimiter:

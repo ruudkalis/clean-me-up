@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.effcode.clean.me.rest.config.ApiSecurityProperties;
@@ -43,6 +44,7 @@ class ApiKeyAuthFilterTest {
     securityProperties = new ApiSecurityProperties();
     securityProperties.setEnabled(true);
     securityProperties.setApiKeys(List.of(VALID_KEY, "alternate-key"));
+    securityProperties.setPermittedPathPrefixes(List.of("/v3/api-docs", "/swagger-ui"));
     filter = new ApiKeyAuthFilter(securityProperties, JsonMapper.builder().build());
     response = new MockHttpServletResponse();
   }
@@ -86,6 +88,15 @@ class ApiKeyAuthFilterTest {
     assertThat(response.getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
     assertThat(response.getContentAsString()).contains("\"title\":\"Unauthorized\"");
     assertThat(response.getContentAsString()).doesNotContain(VALID_KEY);
+  }
+
+  @Test
+  void apiKeyAuthFilter_whenOpenApiPath_skipsAuthentication() throws Exception {
+    MockHttpServletRequest openApiRequest = new MockHttpServletRequest("GET", "/v3/api-docs");
+
+    filter.doFilter(openApiRequest, response, filterChain);
+
+    verify(filterChain).doFilter(openApiRequest, response);
   }
 
   @Test

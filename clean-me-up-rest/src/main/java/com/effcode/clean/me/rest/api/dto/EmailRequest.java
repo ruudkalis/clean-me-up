@@ -4,6 +4,12 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/**
+ * Request body for sending an email message.
+ */
+@Schema(name = "EmailRequest", description = "Email message to send")
 public class EmailRequest {
 
   /**
@@ -16,14 +22,17 @@ public class EmailRequest {
 
   @NotBlank
   @Email
+  @Schema(description = "Recipient email address", example = "user@example.com")
   private String adr;
 
   @NotBlank
   @Size(max = MAX_SUBJECT_LENGTH)
+  @Schema(description = "Email subject line", example = "Hello", maxLength = MAX_SUBJECT_LENGTH)
   private String subject;
 
   @NotBlank
   @Size(max = MAX_CONTENT_LENGTH)
+  @Schema(description = "Plain-text email body", example = "Message body", maxLength = MAX_CONTENT_LENGTH)
   private String content;
 
   public EmailRequest() {

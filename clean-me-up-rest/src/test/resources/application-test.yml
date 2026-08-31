@@ -5,6 +5,9 @@ smtp:
 api:
   security:
     enabled: false
+    permitted-path-prefixes:
+      - /v3/api-docs
+      - /swagger-ui
 
 resilience4j:
   ratelimiter:

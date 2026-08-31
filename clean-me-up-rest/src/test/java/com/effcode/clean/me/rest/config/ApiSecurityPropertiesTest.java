@@ -40,6 +40,23 @@ class ApiSecurityPropertiesTest {
         });
   }
 
+  @Test
+  void apiSecurityProperties_whenPermittedPathsConfigured_bindsPathPrefixes() {
+    contextRunner
+        .withPropertyValues(
+            "api.security.enabled=true",
+            "api.security.api-keys=test-api-key",
+            "api.security.permitted-path-prefixes=/v3/api-docs,/swagger-ui")
+        .run(context -> {
+          assertThat(context).hasNotFailed();
+          ApiSecurityProperties properties = context.getBean(ApiSecurityProperties.class);
+          assertThat(properties.getPermittedPathPrefixes()).containsExactly("/v3/api-docs", "/swagger-ui");
+          assertThat(properties.isPermittedPath("/v3/api-docs")).isTrue();
+          assertThat(properties.isPermittedPath("/swagger-ui/index.html")).isTrue();
+          assertThat(properties.isPermittedPath("/api/v1/emails")).isFalse();
+        });
+  }
+
   @Configuration
   @EnableConfigurationProperties(ApiSecurityProperties.class)
   static class TestConfig {
