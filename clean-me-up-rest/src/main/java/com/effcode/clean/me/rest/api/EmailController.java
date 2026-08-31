@@ -12,9 +12,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.effcode.clean.me.rest.api.dto.EmailRequest;
 import com.effcode.clean.me.rest.service.EmailService;
 
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+
 @RestController
 @RequestMapping("/api/v1/emails")
 public class EmailController {
+
+  public static final String SEND_EMAIL_RATE_LIMITER = "sendEmail";
 
   private final EmailService emailService;
 
@@ -23,6 +27,7 @@ public class EmailController {
   }
 
   @PostMapping
+  @RateLimiter(name = SEND_EMAIL_RATE_LIMITER)
   public ResponseEntity<Void> send(@Valid @RequestBody EmailRequest request) {
     emailService.send(request.getAdr(), request.getSubject(), request.getContent());
 

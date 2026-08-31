@@ -6,6 +6,14 @@ api:
   security:
     enabled: false
 
+resilience4j:
+  ratelimiter:
+    instances:
+      sendEmail:
+        limit-for-period: 1000
+        limit-refresh-period: 1s
+        timeout-duration: 0
+
 logging:
   level:
     root: WARN

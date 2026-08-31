@@ -33,6 +33,8 @@
 6. Security
     1. Public-facing API protected by API keys. They should be provided via X-API-Key header.
     2. API keys defined as a secret configuration property to avoid complexity of DB management. See 9.3 for secret handling.
+    3. Global endpoint rate limiting on POST /api/v1/emails via Resilience4j @RateLimiter (in-memory, per JVM)
+        1. Should be implemented with custom per-api key filter for client fairness. Deferred due to time constraints.
 7. Error Handling
     1. Implement custom exception classes, including for library failures (we imagine that the library will evolve independently and may start failing at some point).
     2. Use @ControllerAdvice to catch and log exceptions.

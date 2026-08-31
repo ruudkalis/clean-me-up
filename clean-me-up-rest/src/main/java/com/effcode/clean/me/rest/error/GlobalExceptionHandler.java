@@ -13,6 +13,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import io.github.resilience4j.ratelimiter.RequestNotPermitted;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -55,6 +57,18 @@ public class GlobalExceptionHandler {
         HttpStatus.BAD_GATEWAY,
         "Email could not be delivered.");
     body.setTitle("Email delivery failed");
+
+    return problemResponse(body);
+  }
+
+  @ExceptionHandler(RequestNotPermitted.class)
+  public ResponseEntity<ProblemDetail> handleRateLimitExceeded(RequestNotPermitted ex) {
+    log.warn("Rate limit exceeded");
+
+    ProblemDetail body = ProblemDetail.forStatusAndDetail(
+        HttpStatus.TOO_MANY_REQUESTS,
+        "Too many requests. Please try again later.");
+    body.setTitle("Rate limit exceeded");
 
     return problemResponse(body);
   }
