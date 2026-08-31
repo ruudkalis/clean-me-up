@@ -132,6 +132,21 @@ class EmailControllerTest {
         .andExpect(jsonPath("$.detail").value("Email could not be delivered."));
   }
 
+  @Test
+  void send_unexpectedFailure_returnsInternalServerError() throws Exception {
+    doThrow(new RuntimeException("unexpected"))
+        .when(emailService).send(anyString(), anyString(), anyString());
+
+    mockMvc.perform(post("/api/v1/emails")
+            .contentType(APPLICATION_JSON)
+            .content(defaultRequest().toJson()))
+        .andExpect(status().isInternalServerError())
+        .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.title").value("Internal server error"))
+        .andExpect(jsonPath("$.status").value(500))
+        .andExpect(jsonPath("$.detail").value("An unexpected error occurred."));
+  }
+
   private EmailRequestBuilder defaultRequest() {
     return new EmailRequestBuilder();
   }

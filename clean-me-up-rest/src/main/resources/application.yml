@@ -1,3 +1,9 @@
 smtp:
   username: ${SMTP_USERNAME:}
   password: ${SMTP_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.effcode.clean.me.rest: INFO
+    org.springframework: WARN

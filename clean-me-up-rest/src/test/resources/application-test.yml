@@ -1,3 +1,8 @@
 smtp:
   username: test-user
   password: test-password
+
+logging:
+  level:
+    root: WARN
+    com.effcode.clean.me.rest: INFO

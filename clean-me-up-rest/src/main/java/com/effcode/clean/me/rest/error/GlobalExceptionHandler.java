@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ProblemDetail> handleMalformedJson(HttpMessageNotReadableException ex) {
-    log.debug("Malformed request body", ex);
+    log.debug("Malformed request body");
 
     ProblemDetail body = ProblemDetail.forStatusAndDetail(
         HttpStatus.BAD_REQUEST,
@@ -55,6 +55,18 @@ public class GlobalExceptionHandler {
         HttpStatus.BAD_GATEWAY,
         "Email could not be delivered.");
     body.setTitle("Email delivery failed");
+
+    return problemResponse(body);
+  }
+
+  @ExceptionHandler(Exception.class)
+  public ResponseEntity<ProblemDetail> handleUnexpectedException(Exception ex) {
+    log.error("Unexpected error", ex);
+
+    ProblemDetail body = ProblemDetail.forStatusAndDetail(
+        HttpStatus.INTERNAL_SERVER_ERROR,
+        "An unexpected error occurred.");
+    body.setTitle("Internal server error");
 
     return problemResponse(body);
   }

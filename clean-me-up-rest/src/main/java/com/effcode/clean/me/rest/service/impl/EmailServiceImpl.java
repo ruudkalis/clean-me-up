@@ -20,7 +20,6 @@ public class EmailServiceImpl implements EmailService {
 
   @Override
   public void send(String adr, String subject, String content) {
-    log.debug("Sending email");
     smtpAdapter.send(adr, subject, content);
     log.info("Email sent");
   }
