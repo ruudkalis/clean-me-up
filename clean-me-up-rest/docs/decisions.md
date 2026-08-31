@@ -6,7 +6,7 @@
         1. Cons: Slow SMTP send & timeouts propagated to client
         2. Pros: Much simpler - no need to keep email state, notify client on success, no additional infrastructural overhead via RabbitMQ container, publishers and listeners in code.
     2. Fault handling largely offloaded to client - retries and idempotency key management 
-    3. Use Java 25 + Spring Boot 4.1 - upgraded within task parameters for current LTS/latest stack
+    3. Use Java 25 + Spring Boot 4.1 - upgraded within task parameters for latest stack
     4. Layered architecture - application is simple enough to use controller/service layers.
     5. No service-layer DTO implementation - unnecessary complexity for such an application.
     6. Use Adapter to wrap library instead of using it directly - separates service logic from library use
@@ -22,7 +22,7 @@
     3. Idempotency keys — **deferred (not implemented)**. 
         1. In-memory cache of `Idempotency-Key` header + full response. Retry and idempotency key management remain client responsibilities. 
         2. If implemented later: in-memory cache only viable for single-instance applications; Redis for multi-pod deployments.
-        2. In-memory cache OOM with too many requests — retention policy definition out of scope for this task.
+        3. In-memory cache OOM with too many requests — retention policy definition out of scope for this task.
 5. API
     1. Use @RestController to avoid having to annotate response type with @ResponseBody
     2. Switch GET to POST to better communicate the idea that we're 'creating' something.
@@ -55,11 +55,10 @@
     3. Javadoc for class/method documentation
     4. Additional documentation omitted intentionally - application is not complex enough.
 11. Deployment/CI/CD
-    1. Docker - needed to containerize and easily deploy the app. Compose will also allow easier local deployments with future dependencies such as a message broker, database, cache, etc.
-    2. Define a branch-scoped Github Action for validating the code
-    3. No pipeline/Github Action definition for PR merge into master
-      1. CI - no Artifactory/Github Container Registry provided for Docker image storage
-      2. CD - no environment defined for image deployment
+    1. Dockerfile at repository root — multi-stage build (`maven:3.9-eclipse-temurin-25` → `eclipse-temurin:25-jre-jammy`); builds `clean-me-up-rest` with `-am` to include `clean-me-up-support`
+    2. `docker-compose.yml` at repository root — builds and runs the REST service on port 8080; secrets via env vars or `.env`
+    3. Branch-scoped GitHub Action for validate/build/test — not implemented
+    4. No CD pipeline — no Artifactory/Github Container Registry or deployment environment provided in the task
 12. Logging
     1. Retain logback as logging provider
     2. No logging of application secrets - usernames, passwords, etc.

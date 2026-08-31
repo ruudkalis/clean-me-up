@@ -85,6 +85,40 @@ mvn spring-boot:run
 
 Swagger paths are permitted without an API key. Use **Authorize** in Swagger UI to set `X-API-Key` when calling protected endpoints.
 
+## Docker
+
+Build from the repository root:
+
+```bash
+docker build -t clean-me-up-rest .
+```
+
+Run (required env vars must be set):
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e SMTP_USERNAME=your-user \
+  -e SMTP_PASSWORD=your-password \
+  -e API_KEYS=key-one \
+  clean-me-up-rest
+```
+
+Or with Compose (reads `SMTP_USERNAME`, `SMTP_PASSWORD`, and `API_KEYS` from the shell or a `.env` file in the repo root):
+
+```bash
+export SMTP_USERNAME=your-user
+export SMTP_PASSWORD=your-password
+export API_KEYS=key-one
+
+docker compose up --build
+```
+
+Stop and remove the container:
+
+```bash
+docker compose down
+```
+
 ## Build and test
 
 From the repository root:
@@ -115,6 +149,7 @@ com.effcode.clean.me.rest
 - API key authentication (`X-API-Key`), constant-time comparison, configurable permitted paths
 - Global rate limiting on the send endpoint (Resilience4j)
 - Externalized configuration; secrets via env vars
+- Dockerfile and docker-compose (Java 25) at repository root
 - Logging policy: no PII or credentials in application logs
 - springdoc-openapi documentation and annotated controller/DTO schemas
 - Javadoc on all public types (class-level; method-level on service/adapter interfaces)
@@ -125,7 +160,6 @@ com.effcode.clean.me.rest
 | Item | Notes                                                                       |
 |------|-----------------------------------------------------------------------------|
 | **Actuator / Micrometer monitoring** | Considered but dropped due to time constraint                               |
-| **Docker + docker-compose** | Not implemented                                                             |
 | **GitHub Actions CI** | Not implemented                                                             |
 | **Idempotency (`Idempotency-Key` header)** | Considered but dropped due to time constraint                               |
 | **Per-API-key rate limiting** | Only global limit implemented. Custom filter dropped due to time constraint |

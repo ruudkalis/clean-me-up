@@ -1,0 +1,13 @@
+services:
+  clean-me-up-rest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: clean-me-up-rest
+    ports:
+      - "8080:8080"
+    environment:
+      SMTP_USERNAME: ${SMTP_USERNAME:?Set SMTP_USERNAME in the environment or a .env file}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD in the environment or a .env file}
+      API_KEYS: ${API_KEYS:?Set API_KEYS in the environment or a .env file}
+    restart: unless-stopped
