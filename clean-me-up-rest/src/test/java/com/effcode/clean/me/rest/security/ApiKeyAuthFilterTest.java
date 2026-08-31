@@ -44,7 +44,6 @@ class ApiKeyAuthFilterTest {
     securityProperties.setEnabled(true);
     securityProperties.setApiKeys(List.of(VALID_KEY, "alternate-key"));
     filter = new ApiKeyAuthFilter(securityProperties, JsonMapper.builder().build());
-    filter.validateConfiguration();
     response = new MockHttpServletResponse();
   }
 

@@ -26,7 +26,7 @@ public class EmailController {
   public ResponseEntity<Void> send(@Valid @RequestBody EmailRequest request) {
     emailService.send(request.getAdr(), request.getSubject(), request.getContent());
 
-    // No response body; empty Location header — no message id in this system.
+    // No response body; no Location header — no message id in this system.
     return ResponseEntity.status(HttpStatus.CREATED).build();
   }
 

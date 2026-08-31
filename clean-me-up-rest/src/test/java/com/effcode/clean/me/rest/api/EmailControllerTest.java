@@ -81,6 +81,20 @@ class EmailControllerTest {
   }
 
   @Test
+  void sendEmail_whenSubjectTooLong_returnsBadRequestWithValidationError() throws Exception {
+    String tooLong = "x".repeat(EmailRequest.MAX_SUBJECT_LENGTH + 1);
+
+    mockMvc.perform(post("/api/v1/emails")
+            .contentType(APPLICATION_JSON)
+            .content(defaultRequest().subject(tooLong).toJson()))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.errors[?(@.field == 'subject')]").exists());
+
+    verifyNoInteractions(emailService);
+  }
+
+  @Test
   void sendEmail_whenContentTooLong_returnsBadRequestWithValidationError() throws Exception {
     String tooLong = "x".repeat(EmailRequest.MAX_CONTENT_LENGTH + 1);
 

@@ -6,7 +6,7 @@
         1. Cons: Slow SMTP send & timeouts propagated to client
         2. Pros: Much simpler - no need to keep email state, notify client on success, no additional infrastructural overhead via RabbitMQ container, publishers and listeners in code.
     2. Fault handling largely offloaded to client - retries and idempotency key management 
-    3. Use Java 21 + Spring Boot 3 - no reason not to upgrade within task parameters
+    3. Use Java 25 + Spring Boot 4.1 - upgraded within task parameters for current LTS/latest stack
     4. Layered architecture - application is simple enough to use controller/service layers.
     5. No service-layer DTO implementation - unnecessary complexity for such an application.
     6. Use Adapter to wrap library instead of using it directly - separates service logic from library use

@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 
-import jakarta.annotation.PostConstruct;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,13 +33,6 @@ public class ApiKeyAuthFilter extends OncePerRequestFilter {
   public ApiKeyAuthFilter(ApiSecurityProperties securityProperties, JsonMapper jsonMapper) {
     this.securityProperties = securityProperties;
     this.jsonMapper = jsonMapper;
-  }
-
-  @PostConstruct
-  void validateConfiguration() {
-    if (securityProperties.isEnabled() && securityProperties.getApiKeys().stream().noneMatch(this::isConfigured)) {
-      throw new IllegalStateException("api.security.api-keys must be configured when api.security.enabled is true");
-    }
   }
 
   @Override
