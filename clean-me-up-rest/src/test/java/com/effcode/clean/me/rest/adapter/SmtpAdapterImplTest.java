@@ -6,13 +6,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.effcode.clean.me.rest.config.SmtpProperties;
 import com.effcode.clean.me.rest.error.EmailDeliveryException;
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
@@ -24,11 +25,21 @@ class SmtpAdapterImplTest {
   private static final String SUBJECT = "Subject";
   private static final String CONTENT = "Body";
 
+  private static final String SMTP_USERNAME = "test-user";
+  private static final String SMTP_PASSWORD = "test-password";
+
   @Mock
   private SmtpHandler smtpHandler;
 
-  @InjectMocks
   private SmtpAdapterImpl smtpAdapter;
+
+  @BeforeEach
+  void setUp() {
+    SmtpProperties smtpProperties = new SmtpProperties();
+    smtpProperties.setUsername(SMTP_USERNAME);
+    smtpProperties.setPassword(SMTP_PASSWORD);
+    smtpAdapter = new SmtpAdapterImpl(smtpHandler, smtpProperties);
+  }
 
   @Test
   void send_mapsFieldsAndPostsToSmtpHandler() {
@@ -41,8 +52,8 @@ class SmtpAdapterImplTest {
     assertThat(email.adrs).containsExactly(ADDRESS);
     assertThat(email.subject).isEqualTo(SUBJECT);
     assertThat(email.content).isEqualTo(CONTENT);
-    assertThat(email.username).isEqualTo("foo");
-    assertThat(email.password).isEqualTo("secret");
+    assertThat(email.username).isEqualTo(SMTP_USERNAME);
+    assertThat(email.password).isEqualTo(SMTP_PASSWORD);
   }
 
   @Test

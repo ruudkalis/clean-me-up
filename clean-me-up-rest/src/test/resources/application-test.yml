@@ -1,0 +1,3 @@
+smtp:
+  username: test-user
+  password: test-password

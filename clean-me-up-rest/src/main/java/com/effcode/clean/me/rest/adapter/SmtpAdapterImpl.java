@@ -2,6 +2,7 @@ package com.effcode.clean.me.rest.adapter;
 
 import org.springframework.stereotype.Component;
 
+import com.effcode.clean.me.rest.config.SmtpProperties;
 import com.effcode.clean.me.rest.error.EmailDeliveryException;
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
@@ -10,9 +11,11 @@ import com.effcode.clean.me.support.SmtpHandler;
 public class SmtpAdapterImpl implements SmtpAdapter {
 
   private final SmtpHandler smtpHandler;
+  private final SmtpProperties smtpProperties;
 
-  public SmtpAdapterImpl(SmtpHandler smtpHandler) {
+  public SmtpAdapterImpl(SmtpHandler smtpHandler, SmtpProperties smtpProperties) {
     this.smtpHandler = smtpHandler;
+    this.smtpProperties = smtpProperties;
   }
 
   @Override
@@ -21,8 +24,8 @@ public class SmtpAdapterImpl implements SmtpAdapter {
     smtpEmail.adrs = new String[]{adr};
     smtpEmail.subject = subject;
     smtpEmail.content = content;
-    smtpEmail.username = "foo";
-    smtpEmail.password = "secret";
+    smtpEmail.username = smtpProperties.getUsername();
+    smtpEmail.password = smtpProperties.getPassword();
     try {
       smtpHandler.post(smtpEmail);
     } catch (Exception ex) {
