@@ -8,13 +8,14 @@ import com.effcode.clean.me.support.SmtpHandler;
 
 @SpringBootApplication
 public class CleanMeRestApplication {
-    
-    @Bean
-    public SmtpHandler smtpHandler() {
-        return new SmtpHandler();
-    }
 
-	public static void main(String[] args) {
-		SpringApplication.run(CleanMeRestApplication.class, args);
-	}
+  @Bean
+  public SmtpHandler smtpHandler() {
+    return new SmtpHandler();
+  }
+
+  static void main(String[] args) {
+    SpringApplication.run(CleanMeRestApplication.class, args);
+  }
+
 }

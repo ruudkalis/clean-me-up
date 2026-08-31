@@ -5,10 +5,10 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.http.MediaType;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -16,44 +16,44 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidationErrors(MethodArgumentNotValidException ex) {
-        List<ValidationError> errors = ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> new ValidationError(error.getField(), error.getDefaultMessage()))
-                .toList();
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ProblemDetail> handleValidationErrors(MethodArgumentNotValidException ex) {
+    List<ValidationError> errors = ex.getBindingResult().getFieldErrors().stream()
+        .map(error -> new ValidationError(error.getField(), error.getDefaultMessage()))
+        .toList();
 
-        log.debug("Validation failed: {}", errors);
+    log.debug("Validation failed: {}", errors);
 
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "One or more request fields are invalid.");
-        body.setTitle("Validation failed");
-        body.setProperty("errors", errors);
+    ProblemDetail body = ProblemDetail.forStatusAndDetail(
+        HttpStatus.BAD_REQUEST,
+        "One or more request fields are invalid.");
+    body.setTitle("Validation failed");
+    body.setProperty("errors", errors);
 
-        return problemResponse(body);
-    }
+    return problemResponse(body);
+  }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ProblemDetail> handleMalformedJson(HttpMessageNotReadableException ex) {
-        log.debug("Malformed request body", ex);
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ProblemDetail> handleMalformedJson(HttpMessageNotReadableException ex) {
+    log.debug("Malformed request body", ex);
 
-        ProblemDetail body = ProblemDetail.forStatusAndDetail(
-                HttpStatus.BAD_REQUEST,
-                "Request body is missing or contains invalid JSON.");
-        body.setTitle("Malformed JSON");
+    ProblemDetail body = ProblemDetail.forStatusAndDetail(
+        HttpStatus.BAD_REQUEST,
+        "Request body is missing or contains invalid JSON.");
+    body.setTitle("Malformed JSON");
 
-        return problemResponse(body);
-    }
+    return problemResponse(body);
+  }
 
-    private ResponseEntity<ProblemDetail> problemResponse(ProblemDetail body) {
-        return ResponseEntity.status(body.getStatus())
-                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-                .body(body);
-    }
+  private ResponseEntity<ProblemDetail> problemResponse(ProblemDetail body) {
+    return ResponseEntity.status(body.getStatus())
+        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+        .body(body);
+  }
 
-    private record ValidationError(String field, String message) {
-    }
+  private record ValidationError(String field, String message) {
+  }
 
 }

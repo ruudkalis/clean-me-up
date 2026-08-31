@@ -6,49 +6,49 @@ import jakarta.validation.constraints.Size;
 
 public class EmailRequest {
 
-    public static final int MAX_CONTENT_LENGTH = 65_000;
+  public static final int MAX_CONTENT_LENGTH = 65_000;
 
-    @NotBlank
-    @Email
-    private String adr;
+  @NotBlank
+  @Email
+  private String adr;
 
-    @NotBlank
-    private String subject;
+  @NotBlank
+  private String subject;
 
-    @NotBlank
-    @Size(max = MAX_CONTENT_LENGTH)
-    private String content;
+  @NotBlank
+  @Size(max = MAX_CONTENT_LENGTH)
+  private String content;
 
-    public EmailRequest() {
-    }
+  public EmailRequest() {
+  }
 
-    public EmailRequest(String adr, String subject, String content) {
-        this.adr = adr;
-        this.subject = subject;
-        this.content = content;
-    }
+  public EmailRequest(String adr, String subject, String content) {
+    this.adr = adr;
+    this.subject = subject;
+    this.content = content;
+  }
 
-    public String getAdr() {
-        return adr;
-    }
+  public String getAdr() {
+    return adr;
+  }
 
-    public void setAdr(String adr) {
-        this.adr = adr;
-    }
+  public void setAdr(String adr) {
+    this.adr = adr;
+  }
 
-    public String getSubject() {
-        return subject;
-    }
+  public String getSubject() {
+    return subject;
+  }
 
-    public void setSubject(String subject) {
-        this.subject = subject;
-    }
+  public void setSubject(String subject) {
+    this.subject = subject;
+  }
 
-    public String getContent() {
-        return content;
-    }
+  public String getContent() {
+    return content;
+  }
 
-    public void setContent(String content) {
-        this.content = content;
-    }
+  public void setContent(String content) {
+    this.content = content;
+  }
 }
