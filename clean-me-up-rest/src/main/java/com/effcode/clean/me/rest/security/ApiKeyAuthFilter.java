@@ -21,6 +21,9 @@ import com.effcode.clean.me.rest.config.ApiSecurityProperties;
 
 import tools.jackson.databind.json.JsonMapper;
 
+/**
+ * Servlet filter that validates the {@link #API_KEY_HEADER} on protected paths.
+ */
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
 
   public static final String API_KEY_HEADER = "X-API-Key";

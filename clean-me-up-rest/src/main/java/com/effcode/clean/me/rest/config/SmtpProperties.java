@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
+/**
+ * SMTP credentials bound from {@code smtp.*} configuration properties.
+ */
 @Validated
 @ConfigurationProperties(prefix = "smtp")
 public class SmtpProperties {

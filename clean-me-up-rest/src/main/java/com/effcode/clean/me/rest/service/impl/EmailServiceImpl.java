@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 import com.effcode.clean.me.rest.adapter.SmtpAdapter;
 import com.effcode.clean.me.rest.service.EmailService;
 
+/**
+ * Default {@link EmailService} implementation delegating delivery to {@link SmtpAdapter}.
+ */
 @Service
 public class EmailServiceImpl implements EmailService {
 

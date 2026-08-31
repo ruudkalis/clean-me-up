@@ -11,6 +11,9 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 
+/**
+ * OpenAPI metadata and API key security scheme for springdoc.
+ */
 @Configuration
 public class OpenApiConfiguration {
 

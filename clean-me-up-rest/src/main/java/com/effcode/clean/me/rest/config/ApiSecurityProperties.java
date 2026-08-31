@@ -7,6 +7,9 @@ import jakarta.annotation.PostConstruct;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+/**
+ * API key authentication settings bound from {@code api.security.*} properties.
+ */
 @ConfigurationProperties(prefix = "api.security")
 public class ApiSecurityProperties {
 

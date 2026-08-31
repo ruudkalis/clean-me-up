@@ -8,6 +8,9 @@ import com.effcode.clean.me.rest.config.ApiSecurityProperties;
 
 import tools.jackson.databind.json.JsonMapper;
 
+/**
+ * Registers security-related servlet filters as Spring beans.
+ */
 @Configuration
 public class SecurityConfiguration {
 

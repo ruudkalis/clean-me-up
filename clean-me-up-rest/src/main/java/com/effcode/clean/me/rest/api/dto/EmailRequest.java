@@ -13,8 +13,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public class EmailRequest {
 
   /**
-   * Max length set in adherence with RFC 5322: Internet Message Format
-   * </p>
+   * Max subject length per RFC 5322 section 2.1.1.
+   *
    * @see <a href="https://www.rfc-editor.org/info/rfc5322/#section-2.1.1">RFC 5322 section 2.1.1</a>
    */
   public static final int MAX_SUBJECT_LENGTH = 998;

@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 
+/**
+ * Maps application exceptions to RFC 9457 {@link ProblemDetail} responses.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 

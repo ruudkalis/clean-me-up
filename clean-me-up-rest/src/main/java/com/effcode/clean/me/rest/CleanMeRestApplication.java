@@ -7,6 +7,9 @@ import org.springframework.context.annotation.Bean;
 
 import com.effcode.clean.me.support.SmtpHandler;
 
+/**
+ * Spring Boot entry point for the email REST API.
+ */
 @SpringBootApplication
 @ConfigurationPropertiesScan("com.effcode.clean.me.rest.config")
 public class CleanMeRestApplication {

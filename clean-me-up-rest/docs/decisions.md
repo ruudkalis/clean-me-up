@@ -19,16 +19,17 @@
 4. Data Integrity
     1. No database implementation - no justification to persist data at this point
     2. No RabbitMQ - too many unknown requirements to justify the added complexity in this task. See 2.1.
-    3. Idempotency keys - in-mem cache of Idempotency-Key header + full response. Keeps complexity down, prevents resending of same email unless intentional. Idempotency key management responsibility remains with API clients.
-        1. In-mem cache only viable for single-instance applications. Redis for multi-pod deployments.
-        2. In-mem cache OOM with too many requests - retention policy definition out of scope for task.
+    3. Idempotency keys — **deferred (not implemented)**. 
+        1. In-memory cache of `Idempotency-Key` header + full response. Retry and idempotency key management remain client responsibilities. 
+        2. If implemented later: in-memory cache only viable for single-instance applications; Redis for multi-pod deployments.
+        2. In-memory cache OOM with too many requests — retention policy definition out of scope for this task.
 5. API
     1. Use @RestController to avoid having to annotate response type with @ResponseBody
     2. Switch GET to POST to better communicate the idea that we're 'creating' something.
         1. Omit location response header - message ID would be created in a more complex system, no point generating one for the sake of one header.
     3. Prefix with /api/v1 to separate from actuator/documentation/resource/etc. endpoints and allow for endpoint versioning.
         1. POST /api/v1/emails
-    4. Use Request/Response DTOs for the controller/API layer.
+    4. Use a request DTO for the controller/API layer. Success response is `201 Created` with an empty body.
     5. Add Spring field-level validations for request inputs.
 6. Security
     1. Public-facing API protected by API keys. They should be provided via X-API-Key header.
@@ -38,11 +39,12 @@
 7. Error Handling
     1. Implement custom exception classes, including for library failures (we imagine that the library will evolve independently and may start failing at some point).
     2. Use @ControllerAdvice to catch and log exceptions.
-    3. Define common error pattern to map to.
-        1. Some code duplication accepted - exception count not high enough to justify more complex abstractions and mappings.
+    3. RFC 9457 `ProblemDetail` responses with `application/problem+json`.
+        1. Some code duplication accepted - exception count not high enough to justify more complex abstractions and mappings
 8. Testing
     1. Use JUnit + Mockito for unit tests
-    2. MockMVC for integration tests
+    2. MockMvc for controller tests
+    3. Checkstyle enforced on the Maven `validate` phase
 9. Configuration
     1. Application.yml to hold config data.
     2. Test profile defined as application-test.yml for testing data.
@@ -65,7 +67,6 @@
     3. No logging of PII - email addresses, subjects or contents.
         1. Harder to provide legal justification for non-audit application logging of PII rather than work around this restriction in most cases
         2. Due to lack of infrastructure for this task, tracing back to a specific failing email would be virtually impossible. This is an accepted trade-off with the note that in a production environment we would have enough surrounding metadata for message identification without logging of any PII.
-13. Monitoring
-    1. Use Micrometer to publish metrics on actuator
-    2. No data visualization software like Grafana, so no metrics scraping - unnecessary additional complexity for this task
-
+13. Monitoring — **deferred (not implemented)**
+    1. Actuator + Micrometer considered but omitted to save time.
+    2. No Grafana or metrics scraping — out of scope

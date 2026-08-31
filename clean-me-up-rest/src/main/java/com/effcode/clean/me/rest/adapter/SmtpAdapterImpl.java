@@ -7,6 +7,9 @@ import com.effcode.clean.me.rest.error.EmailDeliveryException;
 import com.effcode.clean.me.support.SmtpEmail;
 import com.effcode.clean.me.support.SmtpHandler;
 
+/**
+ * {@link SmtpAdapter} implementation that maps requests onto {@link SmtpHandler}.
+ */
 @Component
 public class SmtpAdapterImpl implements SmtpAdapter {
 
